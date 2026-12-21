@@ -290,10 +290,10 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFF242424),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF424242),
+          color: Color(0xFFDCE5EF),
         ),
         boxShadow: [
           BoxShadow(
@@ -309,7 +309,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
             children: [
               const Icon(
                 Icons.calendar_month,
-                color: Color(0xFFE53935),
+                color: Color(0xFF087FD0),
                 size: 25,
               ),
               const SizedBox(width: 9),
@@ -321,14 +321,14 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   style: const TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Color(0xFF243447),
                   ),
                 ),
               ),
               IconButton(
                 onPressed: loadCalendarData,
                 tooltip: 'รีเฟรช',
-                color: Colors.white70,
+                color: Color(0xFF64748B),
                 icon: const Icon(Icons.refresh),
               ),
             ],
@@ -339,7 +339,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
             children: [
               IconButton(
                 onPressed: () => changeMonth(-1),
-                color: Colors.white,
+                color: Color(0xFF243447),
                 icon: const Icon(Icons.chevron_left),
               ),
               Expanded(
@@ -349,14 +349,14 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                     style: const TextStyle(
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFFFF5252),
+                      color: Color(0xFF087FD0),
                     ),
                   ),
                 ),
               ),
               IconButton(
                 onPressed: () => changeMonth(1),
-                color: Colors.white,
+                color: Color(0xFF243447),
                 icon: const Icon(Icons.chevron_right),
               ),
               TextButton(
@@ -364,7 +364,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                 child: const Text(
                   'วันนี้',
                   style: TextStyle(
-                    color: Color(0xFFFF5252),
+                    color: Color(0xFF087FD0),
                     fontWeight: FontWeight.bold,
                   ),
                 ),
@@ -392,7 +392,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   fontWeight: FontWeight.bold,
                   color: isWeekend
                       ? const Color(0xFFFF5252)
-                      : Colors.white,
+                      : const Color(0xFF334155),
                 ),
               ),
             ),
@@ -415,12 +415,12 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
     final remainingCount = records.length - visibleRecords.length;
 
     final backgroundColor = isToday
-        ? const Color(0xFFE53935)
+        ? const Color(0xFFDCEEFF)
         : isSelected
-            ? const Color(0xFF8B0000)
+            ? const Color(0xFFEAF4FF)
             : isCurrentMonth
-                ? const Color(0xFF292929)
-                : const Color(0xFF202020);
+                ? Colors.white
+                : const Color(0xFFF1F5F9);
 
     return GestureDetector(
       onTap: () {
@@ -436,17 +436,17 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
           borderRadius: BorderRadius.circular(8),
           border: Border.all(
             color: isToday
-                ? const Color(0xFFFF8A80)
+                ? const Color(0xFF087FD0)
                 : isSelected
-                    ? const Color(0xFFFF5252)
-                    : const Color(0xFF424242),
+                    ? const Color(0xFF8CC8F2)
+                    : const Color(0xFFDCE5EF),
             width: isToday || isSelected ? 2 : 1,
           ),
           boxShadow: isToday
               ? [
                   BoxShadow(
-                    color: const Color(0xFFE53935)
-                        .withValues(alpha: 0.4),
+                    color: Color(0xFF087FD0)
+                        .withValues(alpha: 0.18),
                     blurRadius: 7,
                     spreadRadius: 1,
                   ),
@@ -467,8 +467,8 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                       ? FontWeight.bold
                       : FontWeight.w500,
                   color: !isCurrentMonth
-                      ? Colors.white30
-                      : Colors.white,
+                      ? const Color(0xFFB8C4D1)
+                      : const Color(0xFF243447),
                 ),
               ),
             ),
@@ -484,7 +484,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   vertical: 2,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.12),
+                  color: Color(0xFFEAF4FF),
                   borderRadius: BorderRadius.circular(4),
                 ),
                 child: Row(
@@ -506,7 +506,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                         style: const TextStyle(
                           fontSize: 9,
                           height: 1.2,
-                          color: Colors.white,
+                          color: Color(0xFF243447),
                           fontWeight: FontWeight.w600,
                         ),
                       ),
@@ -521,7 +521,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                 textAlign: TextAlign.center,
                 style: const TextStyle(
                   fontSize: 9,
-                  color: Colors.white70,
+                  color: Color(0xFF64748B),
                   fontWeight: FontWeight.bold,
                 ),
               ),
@@ -539,20 +539,20 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           colors: [
-            Color(0xFF161616),
-            Color(0xFF242424),
-            Color(0xFF111111),
+            Colors.white,
+            const Color(0xFFF8FBFF),
+            const Color(0xFFEAF4FF),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFF424242),
+          color: Color(0xFFDCE5EF),
         ),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withValues(alpha: 0.15),
+            color: Colors.black.withValues(alpha: 0.06),
             blurRadius: 10,
             offset: const Offset(0, 3),
           ),
@@ -563,7 +563,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
           buildWeekdayHeader(),
           const Divider(
             height: 1,
-            color: Color(0xFF555555),
+            color: Color(0xFFDCE5EF),
           ),
           const SizedBox(height: 6),
           GridView.builder(
@@ -624,7 +624,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
           text,
           style: const TextStyle(
             fontSize: 11,
-            color: Colors.white70,
+            color: Color(0xFF64748B),
           ),
         ),
       ],
@@ -645,7 +645,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
           Icon(
             icon,
             size: 18,
-            color: color ?? Colors.white70,
+            color: color ?? const Color(0xFF64748B),
           ),
           const SizedBox(width: 9),
           SizedBox(
@@ -654,7 +654,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
               title,
               style: const TextStyle(
                 fontSize: 13,
-                color: Colors.white60,
+                color: Color(0xFF64748B),
               ),
             ),
           ),
@@ -664,7 +664,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
               style: TextStyle(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
-                color: color ?? Colors.white,
+                color: color ?? const Color(0xFF243447),
               ),
             ),
           ),
@@ -696,10 +696,10 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFF292929),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: const Color(0xFF424242),
+          color: Color(0xFFDCE5EF),
         ),
       ),
       child: Column(
@@ -781,10 +781,10 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
       width: double.infinity,
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: const Color(0xFF242424),
+        color: Colors.white,
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: const Color(0xFF424242),
+          color: Color(0xFFDCE5EF),
         ),
         boxShadow: [
           BoxShadow(
@@ -801,7 +801,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
             children: [
               const Icon(
                 Icons.event_note,
-                color: Color(0xFFE53935),
+                color: Color(0xFF087FD0),
                 size: 21,
               ),
               const SizedBox(width: 8),
@@ -811,7 +811,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   style: const TextStyle(
                     fontSize: 15,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: Color(0xFF243447),
                   ),
                 ),
               ),
@@ -821,7 +821,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF8B0000),
+                  color: Color(0xFF087FD0),
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(
@@ -845,14 +845,14 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
                   Icon(
                     Icons.event_available,
                     size: 34,
-                    color: Colors.white38,
+                    color: Color(0xFF94A3B8),
                   ),
                   SizedBox(height: 7),
                   Text(
                     'ไม่มีรายการลาในวันนี้',
                     style: TextStyle(
                       fontSize: 13,
-                      color: Colors.white60,
+                      color: Color(0xFF64748B),
                     ),
                   ),
                 ],
@@ -874,7 +874,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
           children: [
             const Icon(
               Icons.error_outline,
-              color: Color(0xFFE53935),
+              color: Color(0xFF087FD0),
               size: 42,
             ),
             const SizedBox(height: 10),
@@ -883,7 +883,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 fontSize: 16,
-                color: Colors.white,
+                color: Color(0xFF243447),
               ),
             ),
             const SizedBox(height: 6),
@@ -891,14 +891,14 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
               errorMessage ?? 'เกิดข้อผิดพลาด',
               textAlign: TextAlign.center,
               style: const TextStyle(
-                color: Colors.white60,
+                color: Color(0xFF64748B),
                 fontSize: 12,
               ),
             ),
             const SizedBox(height: 14),
             ElevatedButton.icon(
               style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFFE53935),
+                backgroundColor: const Color(0xFF087FD0),
                 foregroundColor: Colors.white,
               ),
               onPressed: loadCalendarData,
@@ -914,7 +914,7 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF181818),
+      backgroundColor: const Color(0xFFF4F7FB),
       appBar: AppBar(
         title: const Text(
           'ปฏิทินการลา',
@@ -922,20 +922,20 @@ class _LeaveCalendarScreenState extends State<LeaveCalendarScreen> {
             fontWeight: FontWeight.bold,
           ),
         ),
-        backgroundColor: const Color(0xFF202020),
+        backgroundColor: const Color(0xFF087FD0),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
       body: isLoading
           ? const Center(
               child: CircularProgressIndicator(
-                color: Color(0xFFE53935),
+                color: Color(0xFF087FD0),
               ),
             )
           : errorMessage != null
               ? buildError()
               : RefreshIndicator(
-                  color: const Color(0xFFE53935),
+                  color: Color(0xFF087FD0),
                   onRefresh: loadCalendarData,
                   child: SingleChildScrollView(
                     physics: const AlwaysScrollableScrollPhysics(),

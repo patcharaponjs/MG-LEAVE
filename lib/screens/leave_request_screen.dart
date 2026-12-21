@@ -117,7 +117,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
   }
 
   // ลาคลอดและลาอุปสมบทนับทุกวัน
-  // ประเภทลาอื่นนับเฉพาะวันจันทร์ถึงศุกร์
+  // ประเภทลาอื่นนับวันจันทร์ถึงวันเสาร์ และไม่นับวันอาทิตย์
   int get totalDays {
     if (startDate == null || endDate == null) return 0;
 
@@ -132,9 +132,7 @@ class _LeaveRequestScreenState extends State<LeaveRequestScreen> {
       !date.isAfter(endDate!);
       date = date.add(const Duration(days: 1))
     ) {
-      if (countAllDays ||
-          (date.weekday >= DateTime.monday &&
-              date.weekday <= DateTime.friday)) {
+      if (countAllDays || date.weekday != DateTime.sunday) {
         days++;
       }
     }

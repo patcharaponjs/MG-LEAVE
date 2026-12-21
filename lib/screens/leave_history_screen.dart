@@ -1177,6 +1177,57 @@ class _LeaveHistoryScreenState extends State<LeaveHistoryScreen> {
   }
 
   // ============================================================
+  // ลบใบลาที่ไม่อนุมัติเป็นรายใบ
+  // ============================================================
+
+  Future<void> deleteRejectedLeaveRequest(
+    Map<String, dynamic> request,
+  ) async {
+    final requestId = (request['id'] as num?)?.toInt();
+
+    if (requestId == null ||
+        request['status']?.toString().toLowerCase() != 'rejected') {
+      showMessage('ลบได้เฉพาะใบลาที่ไม่อนุมัติแล้วเท่านั้น', Colors.orange);
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ยืนยันการลบใบลาที่ไม่อนุมัติ'),
+        content: const Text(
+          'ต้องการลบประวัติใบลาที่ไม่อนุมัติรายการนี้ใช่หรือไม่?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('กลับ'),
+          ),
+          ElevatedButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.red),
+            child: const Text('ยืนยันลบ'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await supabase.rpc(
+        'delete_rejected_leave_request',
+        params: {'p_leave_request_id': requestId},
+      );
+
+      showMessage('ลบประวัติใบลาไม่อนุมัติเรียบร้อยแล้ว', Colors.green);
+      await loadLeaveHistory();
+    } catch (e) {
+      showMessage('ลบประวัติไม่สำเร็จ: $e', Colors.red);
+    }
+  }
+
+  // ============================================================
   // ลบใบลาที่ถูกยกเลิกเป็นรายใบ
   // ============================================================
 
@@ -2127,6 +2178,27 @@ class _LeaveHistoryScreenState extends State<LeaveHistoryScreen> {
                 onPressed: () => deleteCancelledLeaveRequest(request),
                 icon: const Icon(Icons.delete_outline, size: 18),
                 label: const Text('ลบประวัติใบลาที่ยกเลิก'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.white,
+                  backgroundColor: Colors.red,
+                  side: const BorderSide(color: Colors.red),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                ),
+              ),
+            ),
+          ],
+
+          // ปุ่มลบใบลาที่ไม่อนุมัติ
+          if (!widget.showAllEmployees && status == 'rejected') ...[
+            const SizedBox(height: 16),
+            const Divider(height: 1),
+            const SizedBox(height: 10),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () => deleteRejectedLeaveRequest(request),
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: const Text('ลบประวัติใบลาที่ไม่อนุมัติ'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.white,
                   backgroundColor: Colors.red,
