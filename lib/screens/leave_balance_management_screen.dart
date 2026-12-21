@@ -13,6 +13,7 @@ class LeaveBalanceManagementScreen extends StatefulWidget {
 class _LeaveBalanceManagementScreenState
     extends State<LeaveBalanceManagementScreen> {
   final supabase = Supabase.instance.client;
+  final TextEditingController searchController = TextEditingController();
 
   bool isLoading = true;
   List<Map<String, dynamic>> employees = [];
@@ -23,6 +24,57 @@ class _LeaveBalanceManagementScreenState
   void initState() {
     super.initState();
     loadData();
+  }
+
+  @override
+  void dispose() {
+    searchController.dispose();
+    super.dispose();
+  }
+
+  // ย้ายสระนำหน้าไทยไปไว้หลังพยัญชนะ เพื่อช่วยเรียงชื่อ ก-ฮ
+  String _thaiSortKey(String value) {
+    final name = value.trim().toLowerCase();
+    if (name.isEmpty) return name;
+
+    const leadingVowels = ['เ', 'แ', 'โ', 'ใ', 'ไ'];
+    final first = name.substring(0, 1);
+    if (leadingVowels.contains(first) && name.length > 1) {
+      return name.substring(1) + first;
+    }
+    return name;
+  }
+
+  List<Map<String, dynamic>> get filteredBalances {
+    final query = searchController.text.trim().toLowerCase();
+
+    final result = balances.where((balance) {
+      final employeeId = balance['employee_id']?.toString() ?? '';
+      final employee = employees.firstWhere(
+        (e) => e['id'].toString() == employeeId,
+        orElse: () => <String, dynamic>{},
+      );
+
+      final name = employee['full_name']?.toString() ?? '';
+      final code = employee['employee_code']?.toString() ?? '';
+
+      return query.isEmpty ||
+          name.toLowerCase().contains(query) ||
+          code.toLowerCase().contains(query);
+    }).toList();
+
+    result.sort((a, b) {
+      final nameA = employeeName(a['employee_id'].toString());
+      final nameB = employeeName(b['employee_id'].toString());
+      final byName = _thaiSortKey(nameA).compareTo(_thaiSortKey(nameB));
+      if (byName != 0) return byName;
+
+      // หากเป็นพนักงานคนเดียวกัน ให้เรียงปีใหม่ไปเก่าก่อน
+      return (int.tryParse(b['leave_year'].toString()) ?? 0)
+          .compareTo(int.tryParse(a['leave_year'].toString()) ?? 0);
+    });
+
+    return result;
   }
 
   Future<void> loadData() async {
@@ -676,24 +728,95 @@ class _LeaveBalanceManagementScreenState
                     )
                   : ListView.builder(
                       padding: const EdgeInsets.all(16),
-                      itemCount: balances.length,
+                      itemCount: filteredBalances.isEmpty
+                          ? 2
+                          : filteredBalances.length + 1,
                       itemBuilder: (context, index) {
-                        final item = balances[index];
+                        if (index == 0) {
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 16),
+                            child: TextField(
+                              controller: searchController,
+                              onChanged: (_) => setState(() {}),
+                              decoration: InputDecoration(
+                                hintText: 'ค้นหาชื่อ หรือรหัสพนักงาน',
+                                prefixIcon: const Icon(
+                                  Icons.search,
+                                  color: Color(0xFF087FD0),
+                                ),
+                                suffixIcon: searchController.text.isEmpty
+                                    ? null
+                                    : IconButton(
+                                        tooltip: 'ล้างคำค้นหา',
+                                        icon: const Icon(Icons.clear),
+                                        onPressed: () {
+                                          searchController.clear();
+                                          setState(() {});
+                                        },
+                                      ),
+                                filled: true,
+                                fillColor: Colors.white,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 16,
+                                  vertical: 14,
+                                ),
+                                border: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFDCE5EE),
+                                  ),
+                                ),
+                                enabledBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFFDCE5EE),
+                                  ),
+                                ),
+                                focusedBorder: OutlineInputBorder(
+                                  borderRadius: BorderRadius.circular(14),
+                                  borderSide: const BorderSide(
+                                    color: Color(0xFF087FD0),
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        }
 
-                        final employeeId =
-                            item['employee_id'].toString();
+                        if (filteredBalances.isEmpty) {
+                          return const Padding(
+                            padding: EdgeInsets.only(top: 45),
+                            child: Column(
+                              children: [
+                                Icon(
+                                  Icons.search_off,
+                                  size: 52,
+                                  color: Colors.grey,
+                                ),
+                                SizedBox(height: 10),
+                                Text(
+                                  'ไม่พบข้อมูลพนักงานที่ค้นหา',
+                                  style: TextStyle(
+                                    color: Colors.grey,
+                                    fontSize: 15,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        }
 
-                        final leaveTypeId =
-                            item['leave_type_id'].toString();
+                        final item = filteredBalances[index - 1];
 
-                        final entitled =
-                            toDouble(item['entitled_days']);
-
-                        final used =
-                            toDouble(item['used_days']);
-
-                        final remaining =
-                            toDouble(item['remaining_days']);
+                        // ค่าที่ใช้แสดงในการ์ดสิทธิ์วันลาของพนักงาน
+                        final employeeId = item['employee_id'].toString();
+                        final leaveTypeId = item['leave_type_id'].toString();
+                        final entitled = toDouble(item['entitled_days']);
+                        final used = toDouble(item['used_days']);
+                        final remaining = toDouble(
+                          item['remaining_days'] ?? (entitled - used),
+                        );
 
                         return Card(
                           color: Colors.white,
