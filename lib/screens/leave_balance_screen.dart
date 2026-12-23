@@ -14,6 +14,8 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
   final SupabaseClient supabase = Supabase.instance.client;
 
   List<Map<String, dynamic>> balances = [];
+  List<int> availableYears = [];
+  int? selectedYear;
   bool isLoading = true;
   String? errorMessage;
 
@@ -38,6 +40,7 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
 
       final currentYear = DateTime.now().year;
 
+      // โหลดทุกปีของพนักงาน เพื่อให้สามารถย้อนดูยอดวันลาในปีก่อน ๆ ได้
       final response = await supabase
           .from('leave_balances')
           .select('''
@@ -53,12 +56,46 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
             )
           ''')
           .eq('employee_id', user.id)
-          .eq('leave_year', currentYear)
+          .order('leave_year', ascending: false)
           .order('id');
 
-      balances = List<Map<String, dynamic>>.from(response);
+      final loadedBalances =
+          List<Map<String, dynamic>>.from(response);
+
+      final years = loadedBalances
+          .map((item) => int.tryParse(item['leave_year'].toString()))
+          .whereType<int>()
+          .toSet()
+          .toList()
+        ..sort((a, b) => b.compareTo(a));
+
+      // ให้ปีปัจจุบันเลือกได้ แม้ Admin ยังไม่ได้กำหนดสิทธิ์ในปีนั้น
+      if (!years.contains(currentYear)) {
+        years.insert(0, currentYear);
+      }
+
+      if (!mounted) return;
+
+      setState(() {
+        balances = loadedBalances;
+        availableYears = years;
+        selectedYear ??= years.contains(currentYear)
+            ? currentYear
+            : (years.isNotEmpty ? years.first : currentYear);
+
+        // หากปีที่เลือกไม่มีในข้อมูลล่าสุด ให้เลือกปีปัจจุบันหรือปีล่าสุดแทน
+        if (!availableYears.contains(selectedYear)) {
+          selectedYear = years.contains(currentYear)
+              ? currentYear
+              : years.first;
+        }
+      });
     } catch (e) {
-      errorMessage = e.toString();
+      if (mounted) {
+        setState(() {
+          errorMessage = e.toString();
+        });
+      }
     }
 
     if (mounted) {
@@ -84,9 +121,65 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
     return number.toStringAsFixed(1);
   }
 
+  int get displayYear => selectedYear ?? DateTime.now().year;
+
+  String thaiYear(int year) => (year + 543).toString();
+
+  Widget _buildYearSelector() {
+    final years = availableYears.isEmpty
+        ? [DateTime.now().year]
+        : availableYears;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 12),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE4EAF0)),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.calendar_month,
+            color: Color(0xFF1769AA),
+          ),
+          const SizedBox(width: 10),
+          const Expanded(
+            child: Text(
+              'เลือกปีที่ต้องการดู',
+              style: TextStyle(
+                fontWeight: FontWeight.w600,
+                color: Color(0xFF263445),
+              ),
+            ),
+          ),
+          DropdownButton<int>(
+            value: years.contains(displayYear) ? displayYear : years.first,
+            underline: const SizedBox.shrink(),
+            borderRadius: BorderRadius.circular(12),
+            items: years.map((year) {
+              return DropdownMenuItem<int>(
+                value: year,
+                child: Text(
+                  thaiYear(year),
+                  style: const TextStyle(fontWeight: FontWeight.bold),
+                ),
+              );
+            }).toList(),
+            onChanged: (year) {
+              if (year == null) return;
+              setState(() => selectedYear = year);
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final currentYear = DateTime.now().year;
+    final currentYear = displayYear;
 
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
@@ -124,10 +217,20 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
   }
 
   Widget _buildContent(int year) {
+    final yearBalances = balances.where((item) {
+      return int.tryParse(item['leave_year'].toString()) == year;
+    }).toList();
+
+    final totalRemaining = yearBalances.fold<double>(
+      0,
+      (sum, item) => sum + toDouble(item['remaining_days']),
+    );
+
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
       padding: const EdgeInsets.all(16),
       children: [
+        _buildYearSelector(),
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
@@ -168,13 +271,47 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      'รายละเอียดสิทธิ์วันลาประจำปี $year',
+                      'รายละเอียดสิทธิ์วันลาประจำปี ${thaiYear(year)}',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 13,
                       ),
                     ),
                   ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 18),
+        Container(
+          padding: const EdgeInsets.all(15),
+          decoration: BoxDecoration(
+            color: const Color(0xFFEAF5FC),
+            borderRadius: BorderRadius.circular(13),
+          ),
+          child: Row(
+            children: [
+              const Icon(
+                Icons.event_available,
+                color: Color(0xFF1769AA),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'วันลาคงเหลือรวม',
+                  style: TextStyle(
+                    color: Color(0xFF263445),
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+              Text(
+                '${formatDays(totalRemaining)} วัน',
+                style: const TextStyle(
+                  color: Color(0xFF21965F),
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
                 ),
               ),
             ],
@@ -198,7 +335,18 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
           ),
         ),
         const SizedBox(height: 15),
-        ...balances.map((item) => _buildBalanceCard(item)),
+        if (yearBalances.isEmpty)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 28),
+            child: Center(
+              child: Text(
+                'ยังไม่มีข้อมูลสิทธิ์วันลาในปีนี้',
+                style: TextStyle(color: Colors.grey),
+              ),
+            ),
+          )
+        else
+          ...yearBalances.map((item) => _buildBalanceCard(item)),
       ],
     );
   }
@@ -475,9 +623,10 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
   Widget _buildEmpty(int year) {
     return ListView(
       physics: const AlwaysScrollableScrollPhysics(),
-      padding: const EdgeInsets.all(25),
+      padding: const EdgeInsets.all(16),
       children: [
-        const SizedBox(height: 100),
+        _buildYearSelector(),
+        const SizedBox(height: 75),
         Icon(
           Icons.calendar_month_outlined,
           size: 75,
@@ -496,7 +645,7 @@ class _LeaveBalanceScreenState extends State<LeaveBalanceScreen> {
         const SizedBox(height: 10),
         Center(
           child: Text(
-            'ยังไม่มีข้อมูลสิทธิ์วันลาสำหรับปี $year',
+            'ยังไม่มีข้อมูลสิทธิ์วันลาสำหรับปี ${thaiYear(year)}',
             textAlign: TextAlign.center,
             style: const TextStyle(
               color: Colors.grey,
